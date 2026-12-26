@@ -137,7 +137,7 @@ public final class ServerTools {
             reply(sender, "只有服务端控制台/RCON 可使用此命令。");
             return;
         }
-        if (tool == Tool.KICKALL) kickAll(sender);
+        if (tool == Tool.KICKALL) kickAll(sender, args);
         else if (tool == Tool.KICK) kick(sender, args);
         else broadcast(sender, args);
     }
@@ -177,8 +177,13 @@ public final class ServerTools {
         return out;
     }
 
-    private static void kickAll(ICommandSender sender) {
-        String reason = ServerToolText.chooseReason(new String[0], 0, Config.serverToolsKickAllDefaultReason);
+    /** 停服全体踢出理由：显式参数优先，空白或未给出时回退配置默认值。 */
+    static String kickAllReason(String[] args, String defaultReason) {
+        return ServerToolText.chooseReason(args, 0, defaultReason);
+    }
+
+    private static void kickAll(ICommandSender sender, String[] args) {
+        String reason = kickAllReason(args, Config.serverToolsKickAllDefaultReason);
         Map<String, String> vars = new LinkedHashMap<String, String>();
         vars.put("server", ServerToolText.plainValue(Config.serverDisplay, 64));
         vars.put("reason", reason);

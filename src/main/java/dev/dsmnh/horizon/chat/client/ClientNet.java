@@ -50,14 +50,13 @@ public final class ClientNet {
                 serverMin = 1;
             }
 
-            boolean first = !serverSupported;
             serverSupported = true;
-            if (first) {
-                warnIfTooOld();
-                // 回执：服务端据此知道「这台客户端装了本模组」，成就公告才有来源。
-                // 同时供 AEMobile 判断本地成就是否该由它自己发（见 ChatRelay.clientModPresent）。
-                sendReady();
-            }
+            warnIfTooOld();
+            // 每次收到服务端握手都必须回执：代理切换子服或重新登录时，新的后端没有上一台
+            // 服务器的客户端能力记录；若只在 JVM 第一次握手时发送，新后端会一直报告 0 台，
+            // 成就公告退回服务端广播并可能与客户端上报重复，头像留边也会失效。
+            // 同一后端重发 HELLO 时重复 READY 是幂等的。
+            sendReady();
         } catch (Throwable ignored) {}
     }
 
@@ -79,7 +78,7 @@ public final class ClientNet {
         return ChatHeadsProbe.caps() | Caps.C_ACH_REPORT;
     }
 
-    /** 告诉服务端：本客户端装了本模组，以及它能做什么。只在每次连上后发一次。 */
+    /** 告诉服务端：本客户端装了本模组，以及它能做什么。每个后端连接握手后都发送。 */
     private static void sendReady() {
         try {
             ByteArrayOutputStream bos = new ByteArrayOutputStream(10);

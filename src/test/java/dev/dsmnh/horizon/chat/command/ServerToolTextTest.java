@@ -47,6 +47,14 @@ public class ServerToolTextTest {
         assertEquals("ok", ServerToolText.oneLine("\u00a7aok"));
     }
 
+    @Test public void kickAllKeepsExplicitReasonAndUsesDefaultOnlyWhenBlank() {
+        assertEquals("更新整合包 十分钟", ServerTools.kickAllReason(new String[]{"更新整合包", "十分钟"}, "默认"));
+        assertEquals("维护", ServerTools.kickAllReason(new String[]{"维护"}, "默认"));
+        assertEquals("默认", ServerTools.kickAllReason(new String[0], "默认"));
+        assertEquals("默认", ServerTools.kickAllReason(new String[]{" ", ""}, "默认"));
+        assertEquals("默认", ServerTools.kickAllReason(null, "默认"));
+    }
+
     @Test public void featureRequiresBothConfiguredAndNoEssentials() {
         assertTrue(ServerTools.featureActive(true, false));
         assertFalse(ServerTools.featureActive(false, false));
