@@ -33,6 +33,11 @@ public final class Config {
     public static final int CHAT_HEADS_ON = 1;
     public static final int CHAT_HEADS_OFF = 2;
     public static int chatHeads = CHAT_HEADS_AUTO;
+    /** 聊天头像 UI 偏好归 Chat；实际开启仍以检测到可用 HorizonSkin 为前提。 */
+    public static final boolean AVATARS_ENABLED_DEFAULT = true;
+    public static final boolean AVATARS_OVERRIDE_DEFAULT = true;
+    public static volatile boolean avatarsEnabled = AVATARS_ENABLED_DEFAULT;
+    public static volatile boolean avatarsOverrideNecroTempus = AVATARS_OVERRIDE_DEFAULT;
     /** 同一广播的 S02PacketChat 是否复用已生成的 JSON。缺省值必须独立于字段现值。 */
     public static final boolean CHAT_JSON_CACHE_DEFAULT = true;
     public static boolean chatJsonCache = CHAT_JSON_CACHE_DEFAULT;
@@ -227,6 +232,11 @@ public final class Config {
             maxLength = num(chat.get("max-length"), maxLength);
             chatHeads = headsMode(chat.get("chat-heads"), chatHeads);
             chatJsonCache = bool(chat.get("json-cache"), CHAT_JSON_CACHE_DEFAULT);
+            Map<String, Object> avatars = map(root.get("avatars"));
+            // 旧版把这两个偏好写在 SkinCache/config.json；仅在 Chat 新键缺省时只读导入。
+            LegacyAvatarPreferences legacyAvatars = LegacyAvatarPreferences.load(dir);
+            avatarsEnabled = bool(avatars.get("enabled"), legacyAvatars.enabled);
+            avatarsOverrideNecroTempus = bool(avatars.get("overrideNecroTempus"), legacyAvatars.overrideNecroTempus);
             List<Rule> newRules = parseRules(map(chat.get("rules")));
             if (newRules.isEmpty()) {
                 newRules.add(new Rule("default", "&6[&e{server}&6]{world}{player}&r: {message}", null, -1));

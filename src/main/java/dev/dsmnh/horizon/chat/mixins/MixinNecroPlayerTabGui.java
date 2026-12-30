@@ -10,11 +10,11 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import dev.dsmnh.horizon.chat.client.avatar.AvatarTabRenderer;
-import dev.dsmnh.horizon.chat.client.avatar.SkinRuntime;
+import dev.dsmnh.horizon.chat.client.avatar.AvatarRuntime;
 
 /**
  * 仅两模组同时加载时启用：保留 NecroTempus 的 Tab 布局、留位与其它界面，
- * 将其头像开关关闭后的槽位强制恢复，并把实际头像绘制重定向到本模组 SkinCache。
+ * 将其头像开关关闭后的槽位强制恢复，并把实际头像绘制重定向到本模组聊天头像绘制。
  */
 @Pseudo
 @Mixin(targets = "io.github.cruciblemc.necrotempus.modules.features.playertab.client.render.PlayerTabGui", remap = false)
@@ -27,7 +27,7 @@ public abstract class MixinNecroPlayerTabGui {
         shift = At.Shift.BEFORE, remap = false))
     private void gtnchat$forceAvatarLayout(int width, CallbackInfo ci) {
         try {
-            if (SkinRuntime.tabAvatarsActive()) this.drawPlayerHeads = true;
+            if (AvatarRuntime.tabAvatarsActive()) this.drawPlayerHeads = true;
         } catch (Throwable ignored) {}
     }
 

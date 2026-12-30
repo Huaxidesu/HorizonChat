@@ -16,7 +16,7 @@ public final class AvatarRenderer {
 
     public static void draw(Minecraft mc, List<?> lines, int scroll, int updateCounter, int visibleCount,
         boolean chatOpen) {
-        if (mc == null || lines == null || !SkinRuntime.chatAvatarsActive()) return;
+        if (mc == null || lines == null || !AvatarRuntime.chatAvatarsActive()) return;
         if (mc.gameSettings == null || mc.gameSettings.chatVisibility == null) return;
         int max = Math.min(visibleCount, lines.size());
         float opacity = mc.gameSettings.chatOpacity * 0.9F + 0.1F;
@@ -42,7 +42,7 @@ public final class AvatarRenderer {
             if (alpha <= 3) continue;
             int y = -i * 9 - 8;
             for (AvatarChatController.PositionedSlot positioned : decoration.positions) {
-                ResourceLocation location = AvatarTextureCache.get(positioned.slot.textureHash());
+                ResourceLocation location = AvatarTextureCache.get(positioned.slot.textureRevision());
                 if (location == null) location = AvatarTextureCache.defaultTexture();
                 if (location == null) continue;
                 drawFace(mc, location, positioned.x, y, alpha);

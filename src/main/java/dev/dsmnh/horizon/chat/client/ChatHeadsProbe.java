@@ -1,6 +1,6 @@
 package dev.dsmnh.horizon.chat.client;
 
-import dev.dsmnh.horizon.chat.client.avatar.SkinRuntime;
+import dev.dsmnh.horizon.chat.client.avatar.AvatarRuntime;
 import dev.dsmnh.horizon.chat.net.Caps;
 
 import cpw.mods.fml.relauncher.Side;
@@ -27,7 +27,7 @@ public final class ChatHeadsProbe {
 
     public static boolean heads() {
         // 本模组自行在客户端预留头像位置，不需要服务端额外留边；关闭或让出时保持原探测。
-        if (SkinRuntime.chatAvatarsActive()) return false;
+        if (AvatarRuntime.chatAvatarsActive()) return false;
         return probe();
     }
 

@@ -170,5 +170,12 @@ server-tools:
     # 可用占位符：{server} {sender} {message}。
     format: '&6[全服公告] &f{message}'
 
+# 聊天头像界面（仅客户端生效）。
+# 只有检测到兼容且就绪的 HorizonSkin 时才会启用；未安装或不可用时整体关闭。
+avatars:
+  enabled: true
+  # NecroTempus 也绘制头像时，是否由 HorizonChat 接管；关闭则让出给 NecroTempus。
+  overrideNecroTempus: true
+
 # 调试输出。正常运行时保持 false。
 debug: false

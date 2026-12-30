@@ -11,7 +11,7 @@ import org.apache.logging.log4j.Logger;
  *
  * <p>只通过反射临时切换其公开静态开关，不修改配置文件，也不改变非头像功能。
  * 接管时同时关闭聊天头像（ChatHeadsEnabled）与 Tab 玩家列表头像（drawPlayersHeads），
- * 对应绘制由本模组本地 SkinCache 完成；关闭接管时原样恢复。
+ * 对应绘制由本模组本地头像界面完成；关闭接管时原样恢复。
  */
 public final class NecroTempusCompat {
 
@@ -59,16 +59,16 @@ public final class NecroTempusCompat {
             glyphsField = resolveBoolean(type, "glyphs");
             glyphsAvailable = glyphsField != null;
             if (!chatFieldAvailable) {
-                LOG.warn("[SkinCache] NecroTempus ChatHeadsEnabled 字段不可写，将在其启用时让出聊天头像绘制");
+                LOG.warn("[HorizonChat] NecroTempus ChatHeadsEnabled 字段不可写，将在其启用时让出聊天头像绘制");
             }
             if (!tabFieldAvailable) {
-                LOG.warn("[SkinCache] NecroTempus drawPlayersHeads 字段不可写，将在其启用时让出 Tab 头像绘制");
+                LOG.warn("[HorizonChat] NecroTempus drawPlayersHeads 字段不可写，将在其启用时让出 Tab 头像绘制");
             }
         } catch (ClassNotFoundException e) {
             present = false;
         } catch (Throwable t) {
             present = true;
-            LOG.warn("[SkinCache] 读取 NecroTempus 头像开关失败，将在其启用时让出头像绘制", t);
+            LOG.warn("[HorizonChat] 读取 NecroTempus 头像开关失败，将在其启用时让出头像绘制", t);
         }
     }
 
@@ -86,8 +86,8 @@ public final class NecroTempusCompat {
 
     /** 聊天头像（发送者与正文提及）是否由本模组接管并绘制。 */
     public static synchronized boolean oursShouldDraw() {
-        if (!SkinRuntime.chatAvatarsEnabled()) return false;
-        if (!SkinRuntime.overrideNecroTempus()) {
+        if (!AvatarRuntime.chatAvatarsEnabled()) return false;
+        if (!AvatarRuntime.overrideNecroTempus()) {
             return !readEnabled(chatHeadsField, chatFieldAvailable);
         }
         if (!present) return true;
@@ -98,9 +98,9 @@ public final class NecroTempusCompat {
 
     /** Tab 玩家列表头像是否由本模组接管（NecroTempus 的 PlayerTabGui 仍保留其余界面）。 */
     public static synchronized boolean tabOursShouldDraw() {
-        if (!SkinRuntime.chatAvatarsEnabled()) return false;
+        if (!AvatarRuntime.chatAvatarsEnabled()) return false;
         if (!present) return false;
-        if (!SkinRuntime.overrideNecroTempus()) {
+        if (!AvatarRuntime.overrideNecroTempus()) {
             return tabFieldAvailable && !readEnabled(tabHeadsField, tabFieldAvailable);
         }
         if (!tabFieldAvailable) return false;
@@ -111,7 +111,7 @@ public final class NecroTempusCompat {
     public static synchronized void tick() {
         if (!resolved) init();
         if (!present) return;
-        if (SkinRuntime.chatAvatarsEnabled() && SkinRuntime.overrideNecroTempus()) {
+        if (AvatarRuntime.chatAvatarsEnabled() && AvatarRuntime.overrideNecroTempus()) {
             applyOverride();
         } else {
             restore();
@@ -149,7 +149,7 @@ public final class NecroTempusCompat {
             if (chat) {
                 if (!loggedChat) {
                     loggedChat = true;
-                    LOG.info("[SkinCache] 接管 NecroTempus 聊天头像：原开关=" + current + "，写入关闭="
+                    LOG.info("[HorizonChat] 接管 NecroTempus 聊天头像：原开关=" + current + "，写入关闭="
                         + (current ? false : current));
                 }
                 if (!savedChat) {
@@ -163,7 +163,7 @@ public final class NecroTempusCompat {
             } else {
                 if (!loggedTab) {
                     loggedTab = true;
-                    LOG.info("[SkinCache] 接管 NecroTempus Tab 头像：原开关=" + current);
+                    LOG.info("[HorizonChat] 接管 NecroTempus Tab 头像：原开关=" + current);
                 }
                 if (!savedTab) {
                     originalTab = current;
@@ -177,10 +177,10 @@ public final class NecroTempusCompat {
         } catch (Throwable t) {
             if (chat) {
                 chatFieldAvailable = false;
-                LOG.warn("[SkinCache] 无法关闭 NecroTempus 聊天头像，本模组让出聊天头像绘制", t);
+                LOG.warn("[HorizonChat] 无法关闭 NecroTempus 聊天头像，本模组让出聊天头像绘制", t);
             } else {
                 tabFieldAvailable = false;
-                LOG.warn("[SkinCache] 无法关闭 NecroTempus Tab 头像，本模组让出 Tab 头像绘制", t);
+                LOG.warn("[HorizonChat] 无法关闭 NecroTempus Tab 头像，本模组让出 Tab 头像绘制", t);
             }
         }
     }

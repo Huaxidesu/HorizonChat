@@ -8,10 +8,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.ResourceLocation;
 
-import dev.dsmnh.horizon.chat.skin.api.SkinIdentity;
 import com.mojang.authlib.GameProfile;
 
-/** Tab 玩家列表的本地头像绘制；由 NecroTempus PlayerTabGui 重定向到 SkinCache 槽位。 */
+/** Tab 玩家列表的本地头像绘制；由 NecroTempus PlayerTabGui 重定向到聊天头像槽位。 */
 public final class AvatarTabRenderer {
 
     private static final String TAB_CELL_CLASS =
@@ -24,7 +23,7 @@ public final class AvatarTabRenderer {
     private AvatarTabRenderer() {}
 
     public static boolean active() {
-        return SkinRuntime.tabAvatarsActive();
+        return AvatarRuntime.tabAvatarsActive();
     }
 
     public static void clearCache() {
@@ -35,7 +34,7 @@ public final class AvatarTabRenderer {
     public static int drawNecroTabHead(Object gui, int x, int y, Object cell) {
         if (!active()) return drawOriginal(gui, x, y, cell);
         try {
-            SkinIdentity identity = identityOf(cell);
+            AvatarIdentity identity = identityOf(cell);
             if (identity == null) return x + 9;
             String key = identity.cacheKey();
             AvatarBinding.Slot slot = SLOTS.get(key);
@@ -45,7 +44,7 @@ public final class AvatarTabRenderer {
                 slot = existing == null ? created : existing;
             }
             AvatarChatController.startResolution(slot);
-            ResourceLocation location = AvatarTextureCache.get(slot.textureHash());
+            ResourceLocation location = AvatarTextureCache.get(slot.textureRevision());
             if (location == null) location = AvatarTextureCache.defaultTexture();
             AvatarRenderer.drawFace(Minecraft.getMinecraft(), location, x, y, 255);
             return x + 9;
@@ -54,7 +53,7 @@ public final class AvatarTabRenderer {
         }
     }
 
-    private static SkinIdentity identityOf(Object cell) {
+    private static AvatarIdentity identityOf(Object cell) {
         if (cell == null) return null;
         UUID uuid = null;
         String name = null;
@@ -73,7 +72,7 @@ public final class AvatarTabRenderer {
             } catch (Throwable ignored) {}
         }
         if ((name == null || name.isEmpty()) && uuid == null) return null;
-        return SkinIdentity.of(uuid, name);
+        return new AvatarIdentity(uuid, name);
     }
 
     /** 关闭接管时调用 NecroTempus 原始私有无头渲染方法。 */

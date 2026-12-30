@@ -26,11 +26,6 @@ import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.ChatStyle;
 import net.minecraft.util.IChatComponent;
 
-import dev.dsmnh.horizon.chat.skin.api.SkinApi;
-import dev.dsmnh.horizon.chat.skin.api.SkinIdentity;
-import dev.dsmnh.horizon.chat.skin.api.SkinProvider;
-import dev.dsmnh.horizon.chat.skin.api.SkinResultState;
-import dev.dsmnh.horizon.chat.skin.api.SkinSnapshot;
 import com.mojang.authlib.GameProfile;
 
 /** 客户端聊天头像控制：识别发送者与正文提及、预留头像槽位、绑定聊天行并触发异步解析。 */
@@ -58,7 +53,7 @@ public final class AvatarChatController {
     public static IChatComponent rewriteIncoming(IChatComponent message) {
         if (message == null) return null;
         try {
-            if (!SkinRuntime.chatAvatarsEnabled()) return message;
+            if (!AvatarRuntime.chatAvatarsEnabled()) return message;
             SenderFinder finder = new SenderFinder();
             scan(message, null, finder);
             RewriteState state = new RewriteState(finder);
@@ -70,7 +65,7 @@ public final class AvatarChatController {
             return copy;
         } catch (Throwable t) {
             // 头像显示失败不能影响原版聊天显示。
-            LOG.error("[SkinCache] 聊天头像改写失败", t);
+            LOG.error("[HorizonChat] 聊天头像改写失败", t);
             return message;
         }
     }
@@ -309,7 +304,7 @@ public final class AvatarChatController {
      * 保留正常消息与已重写的玩家聊天行。
      */
     public static void purgeArtifactLines(List<?> lines) {
-        if (lines == null || !SkinRuntime.chatAvatarsActive()) return;
+        if (lines == null || !AvatarRuntime.chatAvatarsActive()) return;
         try {
             Iterator<?> iterator = lines.iterator();
             while (iterator.hasNext()) {
@@ -344,42 +339,23 @@ public final class AvatarChatController {
     static void startResolution(final AvatarBinding.Slot slot) {
         if (slot == null || slot.requested) return;
         slot.requested = true;
-        final SkinProvider provider = SkinApi.provider();
-        SkinSnapshot cached = null;
-        try {
-            cached = provider.peek(slot.identity);
-        } catch (Throwable ignored) {}
-        if (cached != null && cached.state == SkinResultState.FOUND && cached.skin != null
-            && cached.skin.skin != null) {
-            slot.apply(cached);
-            AvatarTextureCache.request(cached.skin.skin.contentHash);
-            if (!cached.stale) return;
-        }
-        CompletableFuture<SkinSnapshot> future;
-        try {
-            future = provider.resolve(slot.identity);
-        } catch (Throwable t) {
-            return;
-        }
+        final CompletableFuture<SkinAvatarResult> future = SkinAvatarBridge.resolve(slot.identity.uuid, slot.identity.name);
         if (future == null) return;
-        future.whenComplete((snapshot, error) -> {
-            if (snapshot == null) return;
-            final SkinSnapshot result = snapshot;
+        future.whenComplete((result, error) -> {
+            if (result == null) return;
+            final SkinAvatarResult resolved = result;
             try {
                 Minecraft.getMinecraft().func_152344_a(new Runnable() {
-                    @Override
-                    public void run() {
-                        slot.apply(result);
-                        if (result.state == SkinResultState.FOUND && result.skin != null && result.skin.skin != null) {
-                            AvatarTextureCache.request(result.skin.skin.contentHash);
-                        }
+                    @Override public void run() {
+                        slot.apply(resolved);
+                        if (resolved.state == SkinAvatarResult.State.FOUND) AvatarTextureCache.request(resolved);
                     }
                 });
             } catch (Throwable ignored) {}
         });
     }
 
-    private static SkinIdentity identityFor(String name) {
+    private static AvatarIdentity identityFor(String name) {
         UUID uuid = null;
         try {
             Minecraft mc = Minecraft.getMinecraft();
@@ -394,7 +370,7 @@ public final class AvatarChatController {
                 }
             }
         } catch (Throwable ignored) {}
-        return SkinIdentity.of(uuid, name);
+        return new AvatarIdentity(uuid, name);
     }
 
     private static Map<String, String> onlinePlayerNames() {
